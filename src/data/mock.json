@@ -1,0 +1,20 @@
+{
+  "cartItems": [
+    {
+      "product_id": 101,
+      "product_name": "Bamboo Toothbrush (Pack of 4)",
+      "product_price": 299,
+      "quantity": 2,
+      "image": "https://images.unsplash.com/photo-1607613009820-a29f7bb81c04?w=300&h=300&fit=crop&auto=format"
+    },
+    {
+      "product_id": 102,
+      "product_name": "Reusable Cotton Produce Bags",
+      "product_price": 450,
+      "quantity": 1,
+      "image": "https://images.unsplash.com/photo-1610895020359-33e5f4e2fbb5?w=300&h=300&fit=crop&auto=format"
+    }
+  ],
+  "shipping_fee": 50,
+  "discount_applied": 0
+}
