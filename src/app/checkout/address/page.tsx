@@ -4,7 +4,18 @@ import { useCheckout } from "@/context/CheckoutContext";
 import { useRouter } from "next/navigation";
 import { StepIndicator } from "@/components/StepIndicator";
 import { ShippingAddress } from "@/types";
-import { User, Mail, Phone, MapPin, Building2, Globe } from "lucide-react";
+import { StickyStepActions } from "@/components/StickyStepActions";
+import {
+  User,
+  Mail,
+  Phone,
+  MapPin,
+  Building2,
+  Globe,
+  Plus,
+  Pencil,
+  CheckCircle2,
+} from "lucide-react";
 
 const INDIAN_STATES = [
   "Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Goa","Gujarat","Haryana",
@@ -49,16 +60,39 @@ function Field({
 }
 
 export default function AddressPage() {
-  const { address, setAddress, cart } = useCheckout();
+  const { cart, address, addresses, selectedAddressId, selectAddress, saveAddress } = useCheckout();
   const router = useRouter();
-  const [formData, setFormData] = useState<ShippingAddress>(
-    address || { fullName: "", email: "", phone: "", pinCode: "", city: "", state: "" }
+  const [formData, setFormData] = useState<Omit<ShippingAddress, "id">>(
+    address
+      ? {
+          fullName: address.fullName,
+          email: address.email,
+          phone: address.phone,
+          pinCode: address.pinCode,
+          city: address.city,
+          state: address.state,
+        }
+      : { fullName: "", email: "", phone: "", pinCode: "", city: "", state: "" }
   );
+  const [editingAddressId, setEditingAddressId] = useState<string | null>(address?.id ?? null);
   const [errors, setErrors] = useState<Partial<ShippingAddress>>({});
 
   React.useEffect(() => {
     if (!cart || cart.cartItems.length === 0) router.push("/cart");
   }, [cart, router]);
+
+  React.useEffect(() => {
+    if (!address) return;
+    setFormData({
+      fullName: address.fullName,
+      email: address.email,
+      phone: address.phone,
+      pinCode: address.pinCode,
+      city: address.city,
+      state: address.state,
+    });
+    setEditingAddressId(address.id);
+  }, [address?.id]);
 
   const validate = () => {
     const e: Partial<ShippingAddress> = {};
@@ -72,9 +106,56 @@ export default function AddressPage() {
     return Object.keys(e).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSaveAddress = (e: React.FormEvent) => {
     e.preventDefault();
-    if (validate()) { setAddress(formData); router.push("/checkout/payment"); }
+    if (!validate()) return;
+
+    const nextAddress: ShippingAddress = {
+      id: editingAddressId ?? `addr-${Date.now()}`,
+      ...formData,
+    };
+    saveAddress(nextAddress);
+    setEditingAddressId(nextAddress.id);
+  };
+
+  const handleNext = () => {
+    if (editingAddressId) {
+      if (!validate()) return;
+      saveAddress({ id: editingAddressId, ...formData });
+      router.push("/checkout/payment");
+      return;
+    }
+
+    if (!selectedAddressId) {
+      if (!validate()) return;
+      const nextAddress: ShippingAddress = {
+        id: `addr-${Date.now()}`,
+        ...formData,
+      };
+      saveAddress(nextAddress);
+    }
+
+    router.push("/checkout/payment");
+  };
+
+  const handleAddNew = () => {
+    setEditingAddressId(null);
+    setErrors({});
+    setFormData({ fullName: "", email: "", phone: "", pinCode: "", city: "", state: "" });
+  };
+
+  const handleEditAddress = (entry: ShippingAddress) => {
+    selectAddress(entry.id);
+    setEditingAddressId(entry.id);
+    setErrors({});
+    setFormData({
+      fullName: entry.fullName,
+      email: entry.email,
+      phone: entry.phone,
+      pinCode: entry.pinCode,
+      city: entry.city,
+      state: entry.state,
+    });
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -86,13 +167,13 @@ export default function AddressPage() {
   if (!cart || cart.cartItems.length === 0) return null;
 
   return (
-    <main className="max-w-4xl mx-auto px-4 py-10 leaf-bg">
+    <main className="max-w-5xl mx-auto px-4 py-10 pb-28 leaf-bg">
       <StepIndicator currentStep={2} />
 
       <div className="animate-fade-in bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         {/* Card header */}
-        <div className="px-8 py-6 border-b border-gray-100 bg-gradient-to-r from-gray-50 to-white flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-600 flex-shrink-0">
+        <div className="px-8 py-6 border-b border-gray-100 bg-linear-to-r from-gray-50 to-white flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-600 shrink-0">
             <MapPin size={20} />
           </div>
           <div>
@@ -101,7 +182,76 @@ export default function AddressPage() {
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="px-8 py-7 space-y-5">
+        <div className="px-8 pt-7 pb-3 space-y-4 border-b border-gray-100 bg-linear-to-r from-emerald-50/60 to-white">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="text-sm font-bold text-gray-800">Saved Addresses</h3>
+            <button
+              type="button"
+              onClick={handleAddNew}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-100 px-3 py-1.5 rounded-full hover:bg-emerald-200 transition-colors"
+            >
+              <Plus size={13} />
+              Add New
+            </button>
+          </div>
+
+          {addresses.length === 0 && (
+            <p className="text-sm text-gray-500">No saved addresses yet. Add your first address below.</p>
+          )}
+
+          <div className="space-y-2.5">
+            {addresses.map((entry) => (
+              <div
+                key={entry.id}
+                className={`rounded-xl border p-3 flex items-start justify-between gap-3 transition-colors ${
+                  selectedAddressId === entry.id ? "border-emerald-400 bg-emerald-50" : "border-gray-200 bg-white"
+                }`}
+              >
+                <label className="flex items-start gap-2.5 flex-1 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="selectedAddress"
+                    checked={selectedAddressId === entry.id}
+                    onChange={() => selectAddress(entry.id)}
+                    className="mt-0.5"
+                  />
+                  <div>
+                    <p className="text-sm font-semibold text-gray-900 flex items-center gap-1.5">
+                      {entry.fullName}
+                      {selectedAddressId === entry.id && <CheckCircle2 size={14} className="text-emerald-600" />}
+                    </p>
+                    <p className="text-xs text-gray-500 mt-0.5">{entry.phone} · {entry.email}</p>
+                    <p className="text-xs text-gray-500 mt-0.5">
+                      {entry.city}, {entry.state} - {entry.pinCode}
+                    </p>
+                  </div>
+                </label>
+                <button
+                  type="button"
+                  onClick={() => handleEditAddress(entry)}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-gray-600 hover:text-gray-900"
+                >
+                  <Pencil size={12} />
+                  Edit
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <form onSubmit={handleSaveAddress} className="px-8 py-7 space-y-5">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="text-sm font-bold text-gray-800">
+              {editingAddressId ? "Edit Address" : "New Address"}
+            </h3>
+            <button
+              type="submit"
+              className="text-xs font-semibold text-emerald-700 bg-emerald-100 hover:bg-emerald-200 px-3 py-1.5 rounded-full transition-colors"
+            >
+              Save Address
+            </button>
+          </div>
+
           {/* Row 1 */}
           <Field label="Full Name" name="fullName" value={formData.fullName} onChange={handleChange}
             error={errors.fullName} icon={User} placeholder="Jane Doe" />
@@ -126,25 +276,15 @@ export default function AddressPage() {
               {INDIAN_STATES.map((s) => <option key={s} value={s} />)}
             </datalist>
           </div>
-
-          {/* Actions */}
-          <div className="pt-2 flex flex-col-reverse sm:flex-row justify-between gap-3 border-t border-gray-100 mt-2">
-            <button
-              type="button"
-              onClick={() => router.push("/cart")}
-              className="text-sm text-gray-500 hover:text-gray-800 font-medium px-4 py-2.5 rounded-xl hover:bg-gray-100 transition-colors flex items-center gap-1.5"
-            >
-              ← Back to Cart
-            </button>
-            <button
-              type="submit"
-              className="bg-gray-900 hover:bg-gray-800 text-white font-semibold px-8 py-3 rounded-xl transition-all shadow-sm active:scale-[0.98] flex items-center gap-2"
-            >
-              Continue to Payment →
-            </button>
-          </div>
         </form>
       </div>
+
+      <StickyStepActions
+        backLabel="Back to Cart"
+        onBack={() => router.push("/cart")}
+        nextLabel="Next Step"
+        onNext={handleNext}
+      />
     </main>
   );
 }

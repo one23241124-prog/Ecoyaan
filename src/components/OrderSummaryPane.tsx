@@ -28,7 +28,7 @@ export function OrderSummaryPane({
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden sticky top-24 flex flex-col">
       {/* Green top accent strip */}
-      <div className="h-1.5 w-full bg-gradient-to-r from-emerald-400 via-green-500 to-teal-500" />
+      <div className="h-1.5 w-full bg-linear-to-r from-emerald-400 via-green-500 to-teal-500" />
 
       <div className="p-6 flex flex-col flex-1">
         <div className="flex items-center justify-between mb-6">
@@ -80,7 +80,7 @@ export function OrderSummaryPane({
         </div>
 
         {/* Grand total */}
-        <div className="bg-gradient-to-r from-emerald-50 to-green-50 border border-emerald-100 rounded-xl px-4 py-3.5 flex justify-between items-center mb-6">
+        <div className="bg-linear-to-r from-emerald-50 to-green-50 border border-emerald-100 rounded-xl px-4 py-3.5 flex justify-between items-center mb-6">
           <span className="text-gray-800 font-semibold">Grand Total</span>
           <span className="text-2xl font-extrabold text-emerald-700 tabular-nums">
             ₹{total.toLocaleString("en-IN")}

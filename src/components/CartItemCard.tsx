@@ -3,7 +3,6 @@ import React, { useState } from "react";
 import { CartItem } from "@/types";
 import { useCheckout } from "@/context/CheckoutContext";
 import { Plus, Minus, Trash2, Leaf } from "lucide-react";
-import Image from "next/image";
 
 // Eco-product color palette for fallback when image fails
 const FALLBACK_COLORS = [
@@ -15,33 +14,28 @@ const FALLBACK_COLORS = [
 
 export function CartItemCard({ item }: { item: CartItem }) {
   const { updateQuantity } = useCheckout();
-  const [imgError, setImgError] = useState(false);
   const fallback = FALLBACK_COLORS[item.product_id % FALLBACK_COLORS.length];
+  const initials = item.product_name
+    .split(" ")
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join("");
 
   return (
     <div className="group flex bg-white rounded-2xl p-4 sm:p-5 gap-4 items-center border border-gray-100 shadow-[0_1px_3px_rgba(0,0,0,0.06)] hover:shadow-[0_4px_16px_rgba(0,0,0,0.08)] hover:border-emerald-100 transition-all duration-300">
       
       {/* Product image */}
       <div
-        className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden flex-shrink-0 border border-gray-100"
+        className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden shrink-0 border border-gray-100"
         style={{ background: fallback.bg }}
       >
-        {imgError || !item.image ? (
-          <div className="w-full h-full flex flex-col items-center justify-center gap-1" style={{ color: fallback.fg }}>
-            <Leaf size={24} />
-            <span className="text-[9px] font-bold text-center px-2 leading-tight opacity-70">
-              {item.product_name.split(" ").slice(0, 2).join(" ")}
-            </span>
-          </div>
-        ) : (
-          <Image
-            src={item.image}
-            alt={item.product_name}
-            fill
-            className="object-cover transition-transform duration-300 group-hover:scale-105"
-            onError={() => setImgError(true)}
-          />
-        )}
+        <div className="w-full h-full flex flex-col items-center justify-center gap-1.5" style={{ color: fallback.fg }}>
+          <Leaf size={22} />
+          <span className="text-[11px] font-extrabold tracking-wide">{initials}</span>
+          <span className="text-[9px] font-semibold text-center px-2 leading-tight opacity-70">
+            Sustainable Pick
+          </span>
+        </div>
         {/* Eco badge overlay */}
         <div className="absolute top-1.5 left-1.5 bg-white rounded-full p-0.5 shadow-sm border border-emerald-100">
           <Leaf size={9} className="text-emerald-500" />
@@ -93,7 +87,7 @@ export function CartItemCard({ item }: { item: CartItem }) {
       </div>
 
       {/* Line total */}
-      <div className="text-right flex-shrink-0 ml-1">
+      <div className="text-right shrink-0 ml-1">
         <div className="text-base sm:text-lg font-bold text-gray-900 tabular-nums">
           ₹{(item.product_price * item.quantity).toLocaleString("en-IN")}
         </div>

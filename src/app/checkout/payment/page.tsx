@@ -4,9 +4,10 @@ import { useCheckout } from "@/context/CheckoutContext";
 import { useRouter } from "next/navigation";
 import { StepIndicator } from "@/components/StepIndicator";
 import { OrderSummaryPane } from "@/components/OrderSummaryPane";
+import { StickyStepActions } from "@/components/StickyStepActions";
 import {
   MapPin, ShieldCheck, CreditCard, Smartphone, Building,
-  Edit2, Lock
+  Edit2
 } from "lucide-react";
 
 const PAYMENT_METHODS = [
@@ -34,7 +35,7 @@ export default function PaymentPage() {
   if (!cart || !address) return null;
 
   return (
-    <main className="max-w-6xl mx-auto px-4 py-10 leaf-bg">
+    <main className="max-w-6xl mx-auto px-4 py-10 pb-28 leaf-bg">
       <StepIndicator currentStep={3} />
 
       <div className="animate-fade-in grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
@@ -44,7 +45,7 @@ export default function PaymentPage() {
           {/* Address recap */}
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-start justify-between gap-4">
             <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-600 flex-shrink-0 mt-0.5">
+              <div className="w-9 h-9 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-600 shrink-0 mt-0.5">
                 <MapPin size={16} />
               </div>
               <div>
@@ -58,7 +59,7 @@ export default function PaymentPage() {
             </div>
             <button
               onClick={() => router.push("/checkout/address")}
-              className="flex items-center gap-1.5 text-xs font-medium text-emerald-600 hover:text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-1.5 rounded-lg transition-colors flex-shrink-0"
+              className="flex items-center gap-1.5 text-xs font-medium text-emerald-600 hover:text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-1.5 rounded-lg transition-colors shrink-0"
             >
               <Edit2 size={11} /> Edit
             </button>
@@ -89,7 +90,7 @@ export default function PaymentPage() {
                     className="sr-only"
                   />
                   <div
-                    className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 ${
+                    className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
                       selectedMethod === id
                         ? "bg-emerald-500 text-white"
                         : "bg-gray-100 text-gray-500"
@@ -102,7 +103,7 @@ export default function PaymentPage() {
                     <p className="text-xs text-gray-500 mt-0.5">{sub}</p>
                   </div>
                   <div
-                    className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-colors ${
+                    className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
                       selectedMethod === id ? "border-emerald-500" : "border-gray-300"
                     }`}
                   >
@@ -114,31 +115,6 @@ export default function PaymentPage() {
               ))}
             </div>
           </div>
-
-          {/* Pay button */}
-          <button
-            onClick={handlePayment}
-            disabled={isProcessing}
-            className="w-full py-4 rounded-xl font-bold text-base transition-all duration-200 active:scale-[0.98] flex items-center justify-center gap-2.5
-              bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700
-              text-white shadow-lg shadow-emerald-200 hover:shadow-emerald-300
-              disabled:opacity-70 disabled:cursor-not-allowed disabled:scale-100"
-          >
-            {isProcessing ? (
-              <>
-                <svg className="animate-spin h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                </svg>
-                Processing Payment…
-              </>
-            ) : (
-              <>
-                <Lock size={18} />
-                Pay Securely
-              </>
-            )}
-          </button>
 
           <p className="text-xs text-center text-gray-400 flex items-center justify-center gap-1.5">
             <ShieldCheck size={12} />
@@ -153,6 +129,15 @@ export default function PaymentPage() {
           </div>
         </div>
       </div>
+
+      <StickyStepActions
+        backLabel="Back to Address"
+        onBack={() => router.push("/checkout/address")}
+        nextLabel={isProcessing ? "Processing..." : "Pay Securely"}
+        onNext={handlePayment}
+        nextDisabled={isProcessing}
+        nextLoading={isProcessing}
+      />
     </main>
   );
 }

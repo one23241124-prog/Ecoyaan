@@ -4,11 +4,14 @@ import { useCheckout } from "@/context/CheckoutContext";
 import { CartData } from "@/types";
 import { CartItemCard } from "@/components/CartItemCard";
 import { OrderSummaryPane } from "@/components/OrderSummaryPane";
+import { StickyStepActions } from "@/components/StickyStepActions";
 import { ShoppingBag, Leaf, PackageX } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export default function CartClientParams({ initialData }: { initialData: CartData }) {
   const { cart, setCart } = useCheckout();
+  const router = useRouter();
 
   useEffect(() => {
     if (!cart) setCart(initialData);
@@ -38,27 +41,36 @@ export default function CartClientParams({ initialData }: { initialData: CartDat
   }
 
   return (
-    <div className="animate-fade-in grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-      {/* Left: Items */}
-      <div className="lg:col-span-2 space-y-3">
-        {/* Eco banner */}
-        <div className="flex items-center gap-3 bg-gradient-to-r from-emerald-500 to-green-500 text-white rounded-xl px-4 py-3 text-sm font-medium shadow-sm shadow-emerald-200">
-          <Leaf size={16} className="flex-shrink-0" />
-          <span>🌍 Every purchase supports sustainable brands. Shop guilt-free!</span>
+    <>
+      <div className="animate-fade-in grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+        {/* Left: Items */}
+        <div className="lg:col-span-2 space-y-3">
+          {/* Eco banner */}
+          <div className="flex items-center gap-3 bg-linear-to-r from-emerald-500 to-green-500 text-white rounded-xl px-4 py-3 text-sm font-medium shadow-sm shadow-emerald-200">
+            <Leaf size={16} className="shrink-0" />
+            <span>🌍 Every purchase supports sustainable brands. Shop guilt-free!</span>
+          </div>
+
+          {/* Product cards */}
+          {displayCart.cartItems.map((item, i) => (
+            <div key={item.product_id} style={{ animationDelay: `${i * 80}ms` }} className="animate-fade-in">
+              <CartItemCard item={item} />
+            </div>
+          ))}
         </div>
 
-        {/* Product cards */}
-        {displayCart.cartItems.map((item, i) => (
-          <div key={item.product_id} style={{ animationDelay: `${i * 80}ms` }} className="animate-fade-in">
-            <CartItemCard item={item} />
-          </div>
-        ))}
+        {/* Right: Summary */}
+        <div className="lg:col-span-1">
+          <OrderSummaryPane buttonLabel="" nextRoute="#" disabled />
+        </div>
       </div>
 
-      {/* Right: Summary */}
-      <div className="lg:col-span-1">
-        <OrderSummaryPane buttonLabel="Proceed to Checkout →" nextRoute="/checkout/address" />
-      </div>
-    </div>
+      <StickyStepActions
+        backLabel="Back to Shopping"
+        onBack={() => router.push("/")}
+        nextLabel="Next Step"
+        onNext={() => router.push("/checkout/address")}
+      />
+    </>
   );
 }

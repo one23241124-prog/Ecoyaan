@@ -1,0 +1,15 @@
+{
+  "cart": null,
+  "addresses": [
+    {
+      "id": "addr-1773164567959",
+      "fullName": "D D S S Mahith",
+      "email": "ddssmahith11@gmail.com",
+      "phone": "7989556955",
+      "pinCode": "502345",
+      "city": "Sangareddy",
+      "state": "Telangana"
+    }
+  ],
+  "selectedAddressId": null
+}

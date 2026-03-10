@@ -12,7 +12,7 @@ export default async function CartPage() {
   const cartData = await getCartData();
 
   return (
-    <main className="max-w-6xl mx-auto px-4 py-10 leaf-bg">
+    <main className="max-w-6xl mx-auto px-4 py-10 pb-28 leaf-bg">
       {/* Page title */}
       <div className="flex items-center gap-3 mb-2">
         <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-600">
